@@ -1,0 +1,5 @@
+assemblyai
+streamlit
+langchain_google_genai
+langchain
+faiss-cpu
