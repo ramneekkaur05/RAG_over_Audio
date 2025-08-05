@@ -58,7 +58,7 @@ source venv/bin/activate      # On Windows: venv\Scripts\activate
 ```bash
 pip install -r requirements.txt
 ```
-## requirements.txt includes:
+### requirements.txt includes:
 - assemblyai
 - streamlit
 - langchain_google_genai
