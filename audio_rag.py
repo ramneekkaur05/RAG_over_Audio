@@ -46,8 +46,8 @@ api_key= st.sidebar.text_input("Enter your api key",type="password",help="Get yo
 uploaded_file = st.sidebar.file_uploader("Upload audio file with format .pdf/.wav", type = ["mp3","wav","m4a"])
 
 # Main area in streamlit
-st.set_page_config(page_title="Audio_Rag", page_icon="🎙️")
-st.title("RAG over Audio")
+st.set_page_config(page_title="Audio_Rag", page_icon="🎙️", layout="centered")
+st.title("RAG over Audio 🎙️")
 st.markdown("1. Enter your API keys. 2. Upload an audio file. 3. Ask questions!")
 
 # Session State Initialization
@@ -55,6 +55,8 @@ if "retrieval_chain" not in st.session_state:
     st.session_state.retrieval_chain=None
 if "current_file_name" not in st.session_state:
     st.session_state.current_file_name=None
+if "transcript_text" not in st.session_state:
+    st.session_state.transcript_text = None
 
 #st.write(st.session_state)
 
@@ -72,17 +74,18 @@ if api_key:
                 with open(uploaded_file.name,"wb")as f:
                     f.write(uploaded_file.getbuffer())
 
-                transcript_text = transcript_audio(uploaded_file)
+                st.session_state.transcript_text = transcript_audio(uploaded_file)
                 os.remove(uploaded_file.name)
 
-            if transcript_text:
-                st.success("Transcription completed successfully!")
-                st.text_area("Transcripted text", transcript_text)
+            if st.session_state.transcript_text:
+                #st.success("Transcription completed successfully!")
+                st.sidebar.subheader("Transcripted text of uploaded file 📃")
+                st.sidebar.text_area("Text:",st.session_state.transcript_text)
 
                 # RAG------------------------------------------->>>>
                 # 1. splitting content of audio and saving it as a list
                 text_splitter = CharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
-                doc = text_splitter.create_documents([transcript_text])
+                doc = text_splitter.create_documents([st.session_state.transcript_text])
 
                 # 2. Embedding doc and vector storage
                 embedding = GoogleGenerativeAIEmbeddings(google_api_key=gapi_key, model="embedding-001")
@@ -104,13 +107,16 @@ if api_key:
     if st.session_state.retrieval_chain:
         query = st.text_input("Enter your query about the audio:")
         if query:
-            with st.spinner("Searching for the answer..."):
-                response = st.session_state.retrieval_chain.invoke({"input":query})
+            if st.session_state.transcript_text:
+                with st.spinner("Searching for the answer..."):
+                    response = st.session_state.retrieval_chain.invoke({"input":query})
 
-            st.subheader("🤖 Response:")
-            #st.text_area("Transcripted text", transcript_text)
-            st.write(response["answer"])
-            
+                st.sidebar.subheader("Transcripted text of uploaded file 📃")
+                st.sidebar.text_area("Text:",st.session_state.transcript_text)
+                st.subheader("Response of your query⚙️: ")
+                #st.text_area("Transcripted text", transcript_text)
+                st.write(response["answer"])
+                
 else:
     st.warning("Please enter your API keys in the sidebar to get started.")
 
