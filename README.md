@@ -58,14 +58,6 @@ source venv/bin/activate      # On Windows: venv\Scripts\activate
 ```bash
 pip install -r requirements.txt
 ```
-### requirements.txt includes:
-- assemblyai
-- streamlit
-- langchain_google_genai
-- langchain
-- faiss-cpu
-- python-dotenv
-  
 ### 4. Set Environment Variables
 ```bash
 GOOGLE_API_KEY=your_google_api_key_here
